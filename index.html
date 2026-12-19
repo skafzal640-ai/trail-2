@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BlindSpot Auto</title>
+<meta name="claude:search" content="Editorial web app about why first-time used car buyers cannot verify vehicle history, physical condition or future maintenance costs. Includes three gap cards, an interactive total cost of ownership calculator that estimates a catch-up maintenance buffer, and a saved pre-purchase checklist. Slate and charcoal look with amber and red risk badges.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
+<style>
+/* Layout: charcoal hero, then light editorial sections on a narrow 1080px column; cards for pillars, a two-pane calculator, grouped checklist. */
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#1A2330; --muted:#58657A; --line:#D5DBE3;
+  --hero-bg:#1C2430; --hero-ink:#F2F5F8; --hero-muted:#A9B4C4;
+  --amber:#B76E00; --amber-bg:#FFF1D6; --red:#B3261E; --red-bg:#FCE3E0; --ok:#2F6B4F; --ok-bg:#DDF0E5;
+  --accent:#2C4A6E;
+  --f-display:'Schibsted Grotesk',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121821; --surface:#1B2431; --ink:#E8EDF3; --muted:#9AA7B8; --line:#2E3A4B;
+  --hero-bg:#0D1219; --hero-ink:#F2F5F8; --hero-muted:#9AA7B8;
+  --amber:#F0A63A; --amber-bg:#3A2B10; --red:#FF8A80; --red-bg:#40201E; --ok:#7CD3A4; --ok-bg:#1B3A2B; --accent:#8DB4E6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121821; --surface:#1B2431; --ink:#E8EDF3; --muted:#9AA7B8; --line:#2E3A4B;
+  --hero-bg:#0D1219; --hero-ink:#F2F5F8; --hero-muted:#9AA7B8;
+  --amber:#F0A63A; --amber-bg:#3A2B10; --red:#FF8A80; --red-bg:#40201E; --ok:#7CD3A4; --ok-bg:#1B3A2B; --accent:#8DB4E6; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hero{background:var(--hero-bg);color:var(--hero-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);padding-bottom:4rem}
+.hero .eyebrow{color:var(--hero-muted)}
+.hero h1{font-size:clamp(2.2rem,6.5vw,4.4rem);font-weight:800;margin:1.1rem 0 1.2rem;max-width:16ch}
+.hero h1 em{font-style:normal;color:#F0A63A}
+.hero p.lead{max-width:56ch;color:var(--hero-muted);font-size:1.1rem}
+.cta{display:inline-flex;align-items:center;gap:.6rem;margin-top:1.8rem;background:#F0A63A;color:#1C2430;font:600 1rem var(--f-body);padding:.85rem 1.3rem;border-radius:6px;text-decoration:none}
+.cta:hover{background:#FFBC5C}
+.cta:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #F0A63A;outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:#33415A;margin-top:3rem;border:1px solid #33415A}
+.stats div{background:var(--hero-bg);padding:1rem 1.1rem}
+.stats b{display:block;font:500 1.5rem var(--f-mono);color:#F0A63A}
+.stats span{font-size:.85rem;color:var(--hero-muted)}
+section{padding-block:4rem}
+.sec-head{display:grid;gap:.8rem;margin-bottom:2rem;max-width:62ch}
+.sec-head h2{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:700}
+.sec-head p{color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.card{background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;padding:1.4rem;display:flex;flex-direction:column;gap:1rem;min-width:0}
+.card h3{font-size:1.3rem;font-weight:700}
+.card .gapno{font:500 12px var(--f-mono);color:var(--muted);letter-spacing:.1em}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:.7rem}
+.card li{display:grid;grid-template-columns:auto 1fr;gap:.6rem;font-size:.95rem;align-items:start}
+.badge{font:500 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:.35rem .5rem;border-radius:4px;white-space:nowrap}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.card .why{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.9rem;margin-top:auto}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.2rem;align-items:start}
+@media (max-width:820px){.tool{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;padding:1.4rem;min-width:0}
+.field{display:grid;gap:.4rem;margin-bottom:1.1rem}
+.field label,.field .lab{font-weight:600;font-size:.9rem}
+.field .row{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.field output{font:500 .95rem var(--f-mono)}
+input[type=number],select{width:100%;font:500 1rem var(--f-mono);padding:.65rem .75rem;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.seg button{font:500 .85rem var(--f-body);padding:.6rem .4rem;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.res-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.big{font:500 clamp(2rem,6vw,2.9rem)/1.1 var(--f-mono);margin-top:.4rem;overflow-wrap:anywhere}
+.small{font-size:.85rem;color:var(--muted)}
+.kv{display:grid;gap:.6rem;margin:1.3rem 0}
+.kv div{display:flex;justify-content:space-between;gap:1rem;padding-bottom:.6rem;border-bottom:1px solid var(--line);font-size:.95rem}
+.kv b{font:500 .95rem var(--f-mono);text-align:right}
+.bar{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--line);margin:.5rem 0 .6rem}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.8rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:.6rem;height:.6rem;margin-right:.35rem;border-radius:2px;background:var(--c)}
+.note{margin-top:1.1rem;font-size:.82rem;color:var(--muted)}
+.prog{display:flex;align-items:center;gap:1rem;margin-bottom:1.4rem;flex-wrap:wrap}
+.prog .track{flex:1;min-width:160px;height:10px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog .track i{display:block;height:100%;background:var(--ok);width:0;transition:width .25s}
+.grp{margin-bottom:1.6rem}
+.grp h3{font-size:1.1rem;margin-bottom:.7rem;display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.grp h3 small{font:500 .78rem var(--f-mono);color:var(--muted)}
+.item{display:grid;grid-template-columns:auto 1fr;gap:.8rem;padding:.8rem 0;border-top:1px solid var(--line);cursor:pointer}
+.item input{width:1.25rem;height:1.25rem;margin-top:.2rem;accent-color:var(--ok)}
+.item b{display:block;font-weight:600;font-size:.97rem}
+.item span{font-size:.88rem;color:var(--muted)}
+.item input:checked+div b{text-decoration:line-through;text-decoration-color:var(--muted)}
+.item input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.reset{font:500 .85rem var(--f-body);background:none;border:1.5px solid var(--ink);color:var(--ink);border-radius:6px;padding:.5rem .9rem;cursor:pointer}
+footer{border-top:1px solid var(--line);padding-block:2rem 3rem;font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prog .track i{transition:none}}
+</style>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">BlindSpot Auto · Used car buyer's guide</div>
+    <h1>The seller knows the car. <em>You're guessing.</em></h1>
+    <p class="lead">First-time buyers face a one-sided market. The history is scattered, the condition can be dressed up, and the repair bills arrive after the handover. Here are the three places where verification breaks down, and how to close each one before you pay.</p>
+    <a class="cta" href="#gaps">Explore the 3 verification gaps <span aria-hidden="true">↓</span></a>
+    <div class="stats" role="list">
+      <div role="listitem"><b>3</b><span>gaps where records and reality drift apart</span></div>
+      <div role="listitem"><b>≈10%</b><span>of the price to hold back for a 6-year-old car with 80,000 km</span></div>
+      <div role="listitem"><b>18 checks</b><span>to complete before you hand over money</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="gaps">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">The information gap</div>
+      <h2>Three blind spots between the listing and the car</h2>
+      <p>Each gap has a different cause. Each one needs a different check, which is why a clean history report alone never settles it.</p>
+    </div>
+    <div class="grid3">
+      <article class="card">
+        <div class="gapno">GAP 1 OF 3</div>
+        <h3>Fragmented car histories</h3>
+        <ul>
+          <li><span class="badge b-red">High</span><span>Unreported accidents handled outside insurance</span></li>
+          <li><span class="badge b-red">High</span><span>Flood or water damage hidden by a clean title or a transfer between regions</span></li>
+          <li><span class="badge b-red">High</span><span>Odometer tampering, mostly on high-mileage cars</span></li>
+          <li><span class="badge b-amber">Medium</span><span>Cash repairs and workshop visits that never reach a record</span></li>
+          <li><span class="badge b-amber">Medium</span><span>Service logs that contradict each other or stop for years</span></li>
+        </ul>
+        <p class="why">Records only cover what someone reported. A gap in the log is information too, so ask what happened in it.</p>
+      </article>
+      <article class="card">
+        <div class="gapno">GAP 2 OF 3</div>
+        <h3>Masked physical conditions</h3>
+        <ul>
+          <li><span class="badge b-red">High</span><span>Hidden structural welds and repainted panels after a crash</span></li>
+          <li><span class="badge b-red">High</span><span>Cleared OBD-II fault codes that return after a few drive cycles</span></li>
+          <li><span class="badge b-amber">Medium</span><span>Cosmetic flips: fresh polish, new mats, a steam-cleaned engine bay</span></li>
+          <li><span class="badge b-amber">Medium</span><span>Deferred wear on tyres, brakes and suspension</span></li>
+        </ul>
+        <p class="why">A short test drive shows how a car feels. It does not show what was cleaned, cleared or covered up.</p>
+      </article>
+      <article class="card">
+        <div class="gapno">GAP 3 OF 3</div>
+        <h3>Unpredictable maintenance costs</h3>
+        <ul>
+          <li><span class="badge b-amber">Medium</span><span>No standard forecast of when belts, clutches or batteries will need replacing</span></li>
+          <li><span class="badge b-amber">Medium</span><span>Parts and labour prices that change by city and by workshop type</span></li>
+          <li><span class="badge b-amber">Medium</span><span>Unknown driving habits: short trips, towing, stop-and-go traffic</span></li>
+        </ul>
+        <p class="why">The asking price is the smaller number. Budget for the repairs the previous owner postponed.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="tco" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Total cost of ownership</div>
+      <h2>Reality check: how much should you hold back?</h2>
+      <p>Enter the car's details. The calculator estimates the cash buffer for catch-up maintenance and the risk of unplanned repairs in years one and two. The inputs below are an example, so replace them with your own.</p>
+    </div>
+    <div class="tool">
+      <div class="panel">
+        <div class="field">
+          <span class="lab">Currency</span>
+          <div class="seg" style="grid-template-columns:repeat(2,1fr)" id="cur">
+            <button type="button" data-c="INR" aria-pressed="true">₹ Rupees (km)</button>
+            <button type="button" data-c="USD" aria-pressed="false">$ Dollars (mi)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="price">Asking price</label>
+          <input id="price" type="number" min="0" step="1000" value="450000" inputmode="numeric">
+        </div>
+        <div class="field">
+          <div class="row"><label for="age">Vehicle age</label><output id="ageOut">6 years</output></div>
+          <input id="age" type="range" min="0" max="20" step="1" value="6">
+        </div>
+        <div class="field">
+          <div class="row"><label for="km">Odometer</label><output id="kmOut">80,000 km</output></div>
+          <input id="km" type="range" min="0" max="250000" step="5000" value="80000">
+        </div>
+        <div class="field">
+          <span class="lab">Your experience buying used cars</span>
+          <div class="seg" id="exp">
+            <button type="button" data-e="1.25" aria-pressed="true">First car</button>
+            <button type="button" data-e="1.1" aria-pressed="false">Bought once</button>
+            <button type="button" data-e="0.9" aria-pressed="false">Experienced</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" aria-live="polite">
+        <div class="res-top">
+          <div>
+            <div class="eyebrow">Recommended catch-up buffer</div>
+            <div class="big" id="buf">–</div>
+          </div>
+          <span class="badge" id="risk">–</span>
+        </div>
+        <p class="small" id="bufPct" style="margin-top:.4rem"></p>
+        <div class="kv">
+          <div><span>Year 1 unplanned repairs (likely range)</span><b id="y1">–</b></div>
+          <div><span>Year 2 unplanned repairs (likely range)</span><b id="y2">–</b></div>
+          <div><span>Price plus buffer</span><b id="tot">–</b></div>
+        </div>
+        <div class="eyebrow">Where the buffer usually goes</div>
+        <div class="bar" id="bar" role="img" aria-label="Buffer split by category"></div>
+        <div class="legend" id="legend"></div>
+        <p class="note">This is a planning estimate from simple rules (price, age, mileage, experience), not a quote. A pre-purchase inspection replaces it with real numbers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="checklist">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Pre-purchase checklist</div>
+      <h2>Buyer readiness: finish these before you pay</h2>
+      <p>Tick items as you complete them. Your progress stays on this device.</p>
+    </div>
+    <div class="panel">
+      <div class="prog">
+        <b class="big" style="font-size:1.8rem;margin:0" id="pct">0%</b>
+        <div class="track" aria-hidden="true"><i id="fill"></i></div>
+        <span class="badge b-red" id="ready">Not ready</span>
+        <button class="reset" type="button" id="reset">Clear all</button>
+      </div>
+      <div id="list"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">BlindSpot Auto is an educational guide. Estimates and checklists do not replace a qualified mechanic's inspection or legal advice on a specific vehicle.</div>
+</footer>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var cur='INR', exp=1.25;
+
+  function fmt(n){
+    n=Math.round(n/ (cur==='INR'?500:25))*(cur==='INR'?500:25);
+    var s=cur==='INR'?'₹':'$';
+    return s+n.toLocaleString(cur==='INR'?'en-IN':'en-US');
+  }
+  function range(lo,hi){return fmt(lo)+' – '+fmt(hi)}
+
+  var cats=[
+    ['Tyres & brakes',.30,'#B76E00'],
+    ['Suspension & steering',.22,'#2C4A6E'],
+    ['Fluids, belts, filters',.26,'#58657A'],
+    ['Battery, AC & electrics',.22,'#B3261E']
+  ];
+  $('legend').innerHTML=cats.map(function(c){return '<span style="--c:'+c[2]+'">'+c[0]+'</span>'}).join('');
+
+  function calc(){
+    var price=Math.max(0,parseFloat($('price').value)||0);
+    var age=+$('age').value, odo=+$('km').value;
+    var km=cur==='INR'?odo:odo*1.609;
+    $('ageOut').textContent=age+(age===1?' year':' years');
+    $('kmOut').textContent=odo.toLocaleString(cur==='INR'?'en-IN':'en-US')+(cur==='INR'?' km':' mi');
+    var catchPct=Math.min(.30,(0.03+0.007*Math.max(0,age-2)+0.006*Math.max(0,km/10000-4))*exp);
+    var buf=price*catchPct;
+    var y1=price*(0.02+0.004*age+0.003*km/10000)*exp;
+    var y2=y1*1.25;
+    $('buf').textContent=fmt(buf);
+    $('bufPct').textContent=(catchPct*100).toFixed(1)+'% of the asking price';
+    $('y1').textContent=range(y1*.7,y1*1.5);
+    $('y2').textContent=range(y2*.7,y2*1.5);
+    $('tot').textContent=fmt(price+buf);
+    var r=$('risk');
+    if(catchPct>=.12){r.className='badge b-red';r.textContent='High risk'}
+    else if(catchPct>=.06){r.className='badge b-amber';r.textContent='Moderate risk'}
+    else{r.className='badge b-ok';r.textContent='Lower risk'}
+    $('bar').innerHTML=cats.map(function(c){return '<i style="width:'+c[1]*100+'%;background:'+c[2]+'" title="'+c[0]+': '+fmt(buf*c[1])+'"></i>'}).join('');
+  }
+  ['price','age','km'].forEach(function(id){$(id).addEventListener('input',calc)});
+
+  function seg(id,attr,cb){
+    $(id).addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b)return;
+      [].forEach.call($(id).children,function(x){x.setAttribute('aria-pressed',x===b)});
+      cb(b.getAttribute(attr));
+    });
+  }
+  seg('exp','data-e',function(v){exp=parseFloat(v);calc()});
+  seg('cur','data-c',function(v){
+    if(v===cur)return;
+    var p=parseFloat($('price').value)||0, odo=+$('km').value;
+    cur=v;
+    if(v==='USD'){$('price').value=15000;$('km').max=150000;$('km').step=2500;$('km').value=Math.min(150000,Math.round(odo/1.609/2500)*2500);}
+    else{$('price').value=450000;$('km').max=250000;$('km').step=5000;$('km').value=Math.min(250000,Math.round(odo*1.609/5000)*5000);}
+    calc();
+  });
+
+  var groups=[
+    ['VIN & chassis',[
+      ['Match the VIN on the dashboard, door pillar, engine bay and papers','All four should agree and show no tampering or re-stamping.'],
+      ['Run a history report on the VIN','Look for accident, theft, flood and ownership changes. Note gaps in dates.'],
+      ['Check chassis welds, panel gaps and paint thickness','Uneven gaps or mismatched paint point to structural repair.'],
+      ['Compare the odometer to the service records and wear','Worn pedals or seat bolsters on a low-mileage car are a warning.']
+    ]],
+    ['Independent inspection (PPI)',[
+      ['Book a mechanic you chose, not one the seller suggests','The seller should agree to this without pressure.'],
+      ['Ask for a written report with photos','A verbal "looks fine" gives you nothing to negotiate with.'],
+      ['Inspect underbody, suspension, tyres and brake discs on a lift','Most deferred wear only shows from below.'],
+      ['Check for flood signs: silt in seat rails, musty smell, rusted screws','Water damage rarely stays fully hidden.'],
+      ['Get a quote for every item the mechanic flags','Use it to negotiate or to size your buffer.']
+    ]],
+    ['Diagnostics',[
+      ['Scan for stored and pending OBD-II fault codes','Cleared codes can leave readiness monitors "not ready".'],
+      ['Check readiness monitors are complete','Incomplete monitors suggest a recent code reset.'],
+      ['Test drive cold, then hot, on varied roads','Listen for noises, check steering pull, and test the clutch and gearbox.'],
+      ['Test AC, windows, lights, infotainment and warning lamps','Electrical faults are expensive and easy to miss.']
+    ]],
+    ['Documents',[
+      ['Confirm the seller is the registered owner','Match the name on the registration to their ID.'],
+      ['Verify no loans, fines or liens on the vehicle','Unpaid finance can follow the car to you.'],
+      ['Collect all service records, invoices and spare keys','Missing records lower the car\'s value. Price that in.'],
+      ['Check insurance history and no-claim details','Claims reveal past accidents the seller did not mention.'],
+      ['Put the agreed price and condition in writing','Include what the inspection found.']
+    ]]
+  ];
+  var KEY='blindspot-checklist-v1', saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+  var total=0, html='';
+  groups.forEach(function(g,gi){
+    html+='<div class="grp"><h3>'+g[0]+'<small data-g="'+gi+'"></small></h3>';
+    g[1].forEach(function(it,ii){
+      var id='c'+gi+'_'+ii; total++;
+      html+='<label class="item" for="'+id+'"><input type="checkbox" id="'+id+'" data-g="'+gi+'"'+(saved[id]?' checked':'')+'><div><b>'+it[0]+'</b><span>'+it[1]+'</span></div></label>';
+    });
+    html+='</div>';
+  });
+  $('list').innerHTML=html;
+  function update(){
+    var boxes=$('list').querySelectorAll('input'), done=0, per={}, cnt={};
+    [].forEach.call(boxes,function(b){
+      var g=b.dataset.g; cnt[g]=(cnt[g]||0)+1;
+      if(b.checked){done++;per[g]=(per[g]||0)+1;}
+      saved[b.id]=b.checked;
+    });
+    groups.forEach(function(_,gi){$('list').querySelector('small[data-g="'+gi+'"]').textContent=(per[gi]||0)+' / '+cnt[gi]});
+    var p=Math.round(done/total*100);
+    $('pct').textContent=p+'%'; $('fill').style.width=p+'%';
+    var r=$('ready');
+    if(p===100){r.className='badge b-ok';r.textContent='Ready to buy'}
+    else if(p>=70){r.className='badge b-amber';r.textContent='Almost there'}
+    else{r.className='badge b-red';r.textContent='Not ready'}
+    try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+  }
+  $('list').addEventListener('change',update);
+  $('reset').addEventListener('click',function(){
+    [].forEach.call($('list').querySelectorAll('input'),function(b){b.checked=false});
+    update();
+  });
+  // Seed progress shown at rest is the viewer's own saved state only.
+  update(); calc();
+})();
+</script>
+
+</body>
+</html>
